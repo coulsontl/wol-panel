@@ -3,6 +3,15 @@ name: Build Docker Image
 on:
   push:
     branches: [main]
+    paths:
+      - "app.py"
+      - "run.py"
+      - "static/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "requirements.txt"
+      - ".dockerignore"
+      - ".github/workflows/docker.yml"
   workflow_dispatch:
   workflow_call:
 

@@ -1,5 +1,11 @@
 # 远程开机 · WOL Panel
 
+<p align="center">
+  <a href="https://github.com/coulsontl/wol-panel/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/coulsontl/wol-panel?style=flat-square&amp;label=release&amp;color=blue"></a>
+  <a href="https://github.com/coulsontl/wol-panel/blob/main/LICENSE"><img alt="license" src="https://img.shields.io/github/license/coulsontl/wol-panel?style=flat-square&amp;label=license&amp;color=orange"></a>
+  <a href="https://github.com/coulsontl/wol-panel/releases"><img alt="downloads" src="https://img.shields.io/github/downloads/coulsontl/wol-panel/total?style=flat-square&amp;label=downloads&amp;color=brightgreen"></a>
+</p>
+
 一个自托管的 Wake-on-LAN 控制面板：用浏览器或 Android APK 远程唤醒局域网设备，查看在线状态，并按 Cron 定时唤醒。
 
 ## 功能
