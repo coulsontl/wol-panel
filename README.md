@@ -105,6 +105,14 @@ docker pull ghcr.io/coulsontl/wol-panel:latest
 | `TZ` | 时区，默认 `Asia/Shanghai` |
 | `DATA_DIR` / `HOST` / `PORT` | 由 compose 设置，通常不用改 |
 
+## 设备数据与隐私
+
+- 公开仓库、Docker 镜像和发布的 APK 都**不包含**任何设备、MAC、内网 IP、部署域名或服务器 URL。
+- APK 只是通用 WebView 壳；首次启动只把你填写的面板 URL 保存在手机本地，设备列表来自你自己部署的后端数据库。
+- 公开源码不会预置设备。如果你在面板里看到已有设备（例如旧部署留下的 `win11`），它来自你自己的 `data/wol.db`，可在页面删除，或重置数据目录。
+- 新增设备时表单里的 `192.168.1.255` 是通用示例值；后端在请求未提供广播地址时会使用 `DEFAULT_BROADCAST`，请按自己的局域网修改。
+- `.env`、`data/`、签名 keystore 和密码文件都不应提交到仓库；仓库的 `.gitignore` / `.dockerignore` 已默认排除。
+
 ## Android APK（可选）
 
 APK 是一个通用 WebView 壳，**不内置任何服务器地址**。首次启动会弹出输入框，填写你自己部署的面板地址；支持内网 HTTP/HTTPS，URL 只保存在手机本地。

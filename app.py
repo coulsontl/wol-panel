@@ -517,12 +517,6 @@ def apple_touch_icon():
     return send_from_directory(os.path.join(STATIC_DIR, "icons"), "apple-touch-icon-180.png")
 
 
-@app.get("/download/wol-panel.apk")
-def download_apk():
-    response = send_from_directory(os.path.join(STATIC_DIR, "download"), "wol-panel.apk")
-    response.mimetype = "application/vnd.android.package-archive"
-    response.headers["Content-Disposition"] = "attachment; filename=wol-panel.apk"
-    return response
 
 
 @app.get("/api/health")
