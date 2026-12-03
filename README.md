@@ -50,6 +50,26 @@ docker compose up -d --build
 
 PWA 和 Service Worker 需要 HTTPS（`localhost` 除外）。
 
+## Docker 镜像（GitHub Actions）
+
+推送 `main`、推送 `v*` tag，或手动触发 **Build Docker Image** 时，Actions 会构建并推送：
+
+- `ghcr.io/<owner>/wol-panel:latest`（默认分支）
+- `ghcr.io/<owner>/wol-panel:main`
+- `ghcr.io/<owner>/wol-panel:sha-<short>`
+- `v*` tag 会额外生成 semver tag
+
+本仓库对应 `ghcr.io/coulsontl/wol-panel`。使用预构建镜像时，把 `docker-compose.yml` 里的 `build: .` 换成：
+
+```yaml
+services:
+  wol-panel:
+    image: ghcr.io/coulsontl/wol-panel:latest
+    # 其余 env_file、volumes、安全配置保持不变
+```
+
+然后执行 `docker compose pull && docker compose up -d`。如果镜像包被设为私有，需要先 `docker login ghcr.io` 并具备 `read:packages` 权限；公开包可直接拉取。
+
 ## 配置项
 
 | 变量 | 说明 |
@@ -115,7 +135,9 @@ wol-panel/
 │   ├── sw.js
 │   └── icons/
 ├── android/                      # 可选：WebView APK 源码
-└── .github/workflows/android.yml # GitHub Actions 构建 APK
+└── .github/workflows/
+    ├── android.yml               # GitHub Actions 构建 APK
+    └── docker.yml                # GitHub Actions 构建并推送 Docker 镜像
 ```
 
 ## 安全边界
