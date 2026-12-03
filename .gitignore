@@ -1,0 +1,27 @@
+# 本地配置与数据
+.env
+data/
+*.db
+*.sqlite*
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Android 构建与签名产物
+android/.android/
+android/build/
+android/*.apk
+android/*.idsig
+
+# 本地构建出来的 APK
+static/download/*.apk
+
+# 本地审计截图
+audit-mobile.png
+
+# Java build artifacts
+*.class

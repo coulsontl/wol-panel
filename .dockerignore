@@ -1,0 +1,8 @@
+data
+.env
+.git
+.gitignore
+node_modules
+deploy
+scripts
+README.md

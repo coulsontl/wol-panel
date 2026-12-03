@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E8732B">
+  <meta name="description" content="Wake-on-LAN 远程开机控制面板">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="远程开机">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/favicon-64.png?v=3" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png?v=3">
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <title>远程开机 · WOL Panel</title>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+        <symbol id="i-power" viewBox="0 0 24 24">
+      <path d="M12 3v8"/>
+      <path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 1.8"/>
+    </symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="12" rx="2"/>
+      <path d="M8 20h8M12 16v4"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="3.5" y="4" width="17" height="6" rx="1.6"/>
+      <rect x="3.5" y="14" width="17" height="6" rx="1.6"/>
+      <path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>
+    </symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24">
+      <rect x="4" y="5" width="16" height="11" rx="2"/>
+      <path d="M2 19h20"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4l10-10-4-4L4 16v4z"/>
+      <path d="M13.5 6.5l4 4"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24">
+      <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/>
+      <path d="M10 8l-4 4 4 4M6 12h10"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M9 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.3-3.8-8.5s1.3-6.1 3.8-8.5z"/>
+    </symbol>
+    <symbol id="i-router" viewBox="0 0 24 24">
+      <rect x="3" y="13" width="18" height="7" rx="2"/>
+      <path d="M7 13V9M17 13V9M7 9l-2-2M17 9l2-2"/>
+      <path d="M7 16.5h.01M10.5 16.5h.01"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12l4 4L19 6"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+  </svg>
+
+  <div class="boot" id="boot">
+    <span class="brand-mark large">
+      <svg class="icon"><use href="#i-power"></use></svg>
+    </span>
+    <p>正在连接 .3 …</p>
+  </div>
+
+  <div class="login-overlay hidden" id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <div class="login-brand">
+        <span class="brand-mark large">
+          <svg class="icon"><use href="#i-power"></use></svg>
+        </span>
+        <div>
+          <h1>远程开机</h1>
+          <p>WOL Panel · 远程开机</p>
+        </div>
+      </div>
+      <p class="login-desc">输入访问密码进入面板</p>
+      <label class="field">
+        <span>访问密码</span>
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+      </label>
+      <p class="form-error" id="loginError"></p>
+      <button class="primary-btn full" id="loginSubmit" type="submit">进入面板</button>
+      <p class="login-foot">密码保护 · 请妥善保管访问密码</p>
+    </form>
+  </div>
+
+  <div class="app is-hidden" id="app">
+    <div class="offline-banner hidden" id="offlineBanner">网络不可用，无法发送唤醒指令</div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg class="icon"><use href="#i-power"></use></svg>
+        </span>
+        <div class="brand-text">
+          <h1>远程开机</h1>
+          <p>WOL Panel · 远程开机</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn install-btn hidden" id="installBtn" type="button">
+          <svg class="icon"><use href="#i-download"></use></svg>
+          安装到桌面
+        </button>
+        <button class="icon-btn" id="logoutBtn" type="button" title="退出登录" aria-label="退出登录">
+          <svg class="icon"><use href="#i-logout"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="side">
+        <nav class="tabs" role="tablist" aria-label="开机方式">
+          <button class="tab active" type="button" data-tab="manual" role="tab" aria-selected="true">
+            <svg class="icon"><use href="#i-power"></use></svg>
+            手动开机
+          </button>
+          <button class="tab" type="button" data-tab="auto" role="tab" aria-selected="false">
+            <svg class="icon"><use href="#i-clock"></use></svg>
+            自动开机
+          </button>
+        </nav>
+
+        <section class="hero manual-hero" id="manualHero">
+          <button class="wake-orb" id="wakeButton" type="button" disabled>
+            <svg class="orb-icon"><use href="#i-power"></use></svg>
+            <span class="orb-title" id="orbLabel">发送开机指令</span>
+            <span class="orb-sub" id="orbSub">通过 .3 发送 WOL 魔法包</span>
+          </button>
+          <p class="selected-hint" id="selectedHint">请选择目标设备</p>
+        </section>
+
+        <section class="hero auto-hero hidden" id="autoHero">
+          <div class="auto-summary">
+            <span class="eyebrow">定时唤醒</span>
+            <strong id="autoNextText">暂无计划</strong>
+            <span id="autoCountText">0 个已启用计划</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="content">
+        <div id="manualView">
+          <div class="section-head">
+            <h2>目标设备</h2>
+            <button class="soft-btn" id="addDeviceBtn" type="button">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              添加设备
+            </button>
+          </div>
+          <div class="device-list" id="deviceList"></div>
+          <div class="empty hidden" id="deviceEmpty">
+            <div class="empty-icon">
+              <svg class="icon"><use href="#i-desktop"></use></svg>
+            </div>
+            <p>还没有设备</p>
+            <span>添加一台支持 Wake-on-LAN 的设备，开始远程开机。</span>
+            <button class="primary-btn" type="button" data-action="add-device">添加第一台设备</button>
+          </div>
+        </div>
+
+        <div id="autoView" class="hidden">
+          <div class="section-head">
+            <h2>定时计划</h2>
+            <button class="soft-btn" id="addScheduleBtn" type="button">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              添加计划
+            </button>
+          </div>
+          <div class="schedule-list" id="scheduleList"></div>
+          <div class="empty hidden" id="scheduleEmpty">
+            <div class="empty-icon">
+              <svg class="icon"><use href="#i-clock"></use></svg>
+            </div>
+            <p>还没有定时计划</p>
+            <span>用 Cron 表达式让设备在固定时间自动开机。</span>
+            <button class="primary-btn" type="button" data-action="add-schedule">添加第一个计划</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="how-card">
+      <div class="how-head">
+        <h3>工作原理</h3>
+        <span>Magic Packet · UDP 9</span>
+      </div>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-icon blue"><svg class="icon"><use href="#i-globe"></use></svg></div>
+          <span>网页发出指令</span>
+        </div>
+        <svg class="how-arrow icon"><use href="#i-chevron"></use></svg>
+        <div class="how-step">
+          <div class="how-icon orange"><svg class="icon"><use href="#i-router"></use></svg></div>
+          <span>.3 转发魔法包</span>
+        </div>
+        <svg class="how-arrow icon"><use href="#i-chevron"></use></svg>
+        <div class="how-step">
+          <div class="how-icon green"><svg class="icon"><use href="#i-desktop"></use></svg></div>
+          <span>目标设备唤醒</span>
+        </div>
+      </div>
+      <p class="how-note">目标设备需在 BIOS/UEFI 与网卡设置中开启 Wake-on-LAN，并使用有线网络；Windows 建议关闭“快速启动”。</p>
+    </section>
+
+    <footer class="footer">
+      <span>WOL Panel · 内网专用</span>
+      <span id="footerInstall" class="footer-install hidden">iPhone：Safari 分享 → 添加到主屏幕</span>
+    </footer>
+  </div>
+
+  <div class="modal hidden" id="deviceModal">
+    <div class="modal-backdrop" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="deviceModalTitle">
+      <header class="sheet-head">
+        <h2 id="deviceModalTitle">添加设备</h2>
+        <button class="icon-btn" type="button" data-close aria-label="关闭">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <form class="form-grid" id="deviceForm">
+        <label class="field">
+          <span>设备名称</span>
+          <input id="deviceName" type="text" maxlength="40" placeholder="例如：客厅主机" required>
+        </label>
+        <label class="field">
+          <span>MAC 地址</span>
+          <input id="deviceMac" type="text" placeholder="AA:BB:CC:DD:EE:FF" required>
+        </label>
+        <label class="field">
+          <span>设备 IP（可选）</span>
+          <input id="deviceIp" type="text" inputmode="decimal" placeholder="192.168.1.100">
+        </label>
+        <label class="field">
+          <span>广播地址</span>
+          <input id="deviceBroadcast" type="text" inputmode="decimal" value="192.168.1.255" required>
+        </label>
+        <label class="field">
+          <span>WOL 端口</span>
+          <input id="deviceWolPort" type="number" min="1" max="65535" value="9" required>
+        </label>
+        <label class="field">
+          <span>状态检测端口（可选）</span>
+          <input id="deviceCheckPort" type="number" min="1" max="65535" placeholder="22 / 3389 / 445，留空用 ping">
+        </label>
+        <label class="field">
+          <span>设备类型</span>
+          <select id="deviceKind">
+            <option value="desktop">台式机</option>
+            <option value="server">服务器 / NAS</option>
+            <option value="laptop">笔记本</option>
+          </select>
+        </label>
+        <p class="form-error" id="deviceFormError"></p>
+        <div class="form-actions">
+          <button class="ghost-btn" type="button" data-close>取消</button>
+          <button class="primary-btn" id="deviceSubmitBtn" type="submit">保存设备</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="scheduleModal">
+    <div class="modal-backdrop" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+      <header class="sheet-head">
+        <h2 id="scheduleModalTitle">添加定时计划</h2>
+        <button class="icon-btn" type="button" data-close aria-label="关闭">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <form class="form-grid" id="scheduleForm">
+        <label class="field span-2">
+          <span>目标设备</span>
+          <select id="scheduleDevice" required></select>
+        </label>
+        <label class="field span-2">
+          <span>Cron 表达式</span>
+          <input id="scheduleCron" type="text" value="0 8 * * *" placeholder="分 时 日 月 周" required>
+          <small class="field-hint">5 段格式：分 时 日 月 周，例如 <code>0 8 * * *</code> 表示每天 08:00。</small>
+        </label>
+        <div class="cron-presets span-2" aria-label="常用时间">
+          <button class="chip" type="button" data-cron-preset="0 8 * * *">每天 08:00</button>
+          <button class="chip" type="button" data-cron-preset="30 8 * * 1-5">工作日 08:30</button>
+          <button class="chip" type="button" data-cron-preset="0 23 * * *">每天 23:00</button>
+          <button class="chip" type="button" data-cron-preset="0 8 * * 1">每周一 08:00</button>
+        </div>
+        <p class="cron-preview span-2" id="cronPreview">每天 08:00</p>
+        <label class="check-row span-2">
+          <input id="scheduleEnabled" type="checkbox" checked>
+          <span>启用这个计划</span>
+        </label>
+        <p class="form-error" id="scheduleFormError"></p>
+        <div class="form-actions">
+          <button class="ghost-btn" type="button" data-close>取消</button>
+          <button class="primary-btn" id="scheduleSubmitBtn" type="submit">保存计划</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="confirmModal">
+    <div class="modal-backdrop" data-close></div>
+    <div class="sheet compact" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <header class="sheet-head">
+        <h2 id="confirmTitle">确认操作</h2>
+        <button class="icon-btn" type="button" data-close aria-label="关闭">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <p class="confirm-message" id="confirmMessage"></p>
+      <div class="form-actions">
+        <button class="ghost-btn" type="button" data-close>取消</button>
+        <button class="danger-btn" id="confirmOk" type="button">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="installHelpModal">
+    <div class="modal-backdrop" data-close></div>
+    <div class="sheet compact" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
+      <header class="sheet-head">
+        <h2 id="installHelpTitle">安装到桌面</h2>
+        <button class="icon-btn" type="button" data-close aria-label="关闭">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <ol class="install-steps">
+        <li>在 Safari 中打开本页面。</li>
+        <li>点击底部的“分享”按钮。</li>
+        <li>选择“添加到主屏幕”，然后点击“添加”。</li>
+      </ol>
+      <p class="install-note">Android / 桌面 Chrome 会直接弹出安装提示；若没有，请在浏览器菜单中选择“安装应用”。</p>
+      <div class="form-actions">
+        <button class="primary-btn" type="button" data-close>知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js?v=9" defer></script>
+</body>
+</html>

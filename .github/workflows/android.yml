@@ -1,0 +1,69 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      # 只使用专用通用签名 key；证书 DN 会写进 APK，不要使用带个人信息的 keystore。
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p android/.android
+          if [ -n "${KEYSTORE_BASE64}" ]; then
+            printf '%s' "${KEYSTORE_BASE64}" | base64 --decode > android/.android/wol-panel.jks
+            printf '%s' "${KEYSTORE_PASSWORD}" > android/.android/keystore.pass
+            printf '%s' "${KEY_PASSWORD}" > android/.android/key.pass
+          else
+            PASSWORD="wolpanel-ci"
+            keytool -genkeypair \
+              -keystore android/.android/wol-panel.jks \
+              -storetype PKCS12 \
+              -alias wolpanel \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "${PASSWORD}" \
+              -keypass "${PASSWORD}" \
+              -dname "CN=WOL Panel, OU=CI, O=Example, C=CN" \
+              -noprompt
+            printf '%s' "${PASSWORD}" > android/.android/keystore.pass
+            printf '%s' "${PASSWORD}" > android/.android/key.pass
+          fi
+          chmod 600 android/.android/*.pass
+
+      - name: Build APK
+        run: bash android/build.sh
+
+      - name: Show APK checksum
+        run: sha256sum android/wol-panel.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wol-panel-apk
+          path: android/wol-panel.apk
+          if-no-files-found: error
