@@ -92,6 +92,8 @@ docker pull ghcr.io/coulsontl/wol-panel:v1.4.0
 docker pull ghcr.io/coulsontl/wol-panel:latest
 ```
 
+> 发新版本前记得同步修改 `android/build.sh` 里的 `--version-code` 和 `--version-name`（当前 `5` / `1.4`），否则 APK 版本号不会随 tag 变化。
+
 ## 配置项
 
 | 变量 | 说明 |
