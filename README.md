@@ -25,7 +25,7 @@ cp .env.example .env
 - `APP_PASSWORD`：登录密码，至少 16 位。
 - `SECRET_KEY`：随机的长字符串（建议 64 位十六进制）。
 - `TRUSTED_HOSTS`：允许的 Host 头，逗号分隔。必须包含你的访问域名，以及本机健康检查用的 `127.0.0.1:8099` / `localhost:8099`。
-- `DEFAULT_BROADCAST`：新增设备表单的默认广播地址（例如 `192.168.1.255`），按你的局域网修改。
+- `DEFAULT_BROADCAST`：后端 API 的广播地址兜底值；页面新增设备表单当前默认显示通用的 `192.168.1.255`，提交前请按实际局域网修改。
 
 ### 2. 启动
 
@@ -101,7 +101,7 @@ docker pull ghcr.io/coulsontl/wol-panel:latest
 | `APP_PASSWORD` | 登录密码，至少 16 位 |
 | `SECRET_KEY` | Flask 会话密钥，随机长字符串 |
 | `TRUSTED_HOSTS` | 逗号分隔的 Host 白名单；必须包含访问域名和本机健康检查地址 |
-| `DEFAULT_BROADCAST` | 新增设备表单的默认广播地址 |
+| `DEFAULT_BROADCAST` | 后端 API 的广播地址兜底值；页面表单默认仍显示通用示例值 |
 | `TZ` | 时区，默认 `Asia/Shanghai` |
 | `DATA_DIR` / `HOST` / `PORT` | 由 compose 设置，通常不用改 |
 
