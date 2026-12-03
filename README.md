@@ -52,12 +52,12 @@ PWA 和 Service Worker 需要 HTTPS（`localhost` 除外）。
 
 ## Docker 镜像（GitHub Actions）
 
-推送 `main`、推送 `v*` tag，或手动触发 **Build Docker Image** 时，Actions 会构建并推送：
+推送 `main`、推送 `v*` tag（由 **Build Release** 调用），或手动触发 **Build Docker Image** 时，Actions 会构建并推送：
 
 - `ghcr.io/<owner>/wol-panel:latest`（默认分支）
 - `ghcr.io/<owner>/wol-panel:main`
 - `ghcr.io/<owner>/wol-panel:sha-<short>`
-- `v*` tag 会额外生成 semver tag
+- `v*` tag 会额外生成同名 tag 与 semver tag
 
 本仓库对应 `ghcr.io/coulsontl/wol-panel`。使用预构建镜像时，把 `docker-compose.yml` 里的 `build: .` 换成：
 
@@ -69,6 +69,28 @@ services:
 ```
 
 然后执行 `docker compose pull && docker compose up -d`。如果镜像包被设为私有，需要先 `docker login ghcr.io` 并具备 `read:packages` 权限；公开包可直接拉取。
+
+## 发布 Release
+
+推送 `v*` tag 会触发 **Build Release**：
+
+```bash
+git tag v1.4.0
+git push origin v1.4.0
+```
+
+工作流会依次：
+
+1. 用固定签名 key 构建 APK；
+2. 构建并推送 GHCR Docker 镜像；
+3. 创建 GitHub Release，附 `wol-panel-<tag>.apk` 和 `SHA256SUMS.txt`。
+
+Release 地址：`https://github.com/coulsontl/wol-panel/releases`。Release 说明里同时给出本次 Docker 镜像地址，例如：
+
+```bash
+docker pull ghcr.io/coulsontl/wol-panel:v1.4.0
+docker pull ghcr.io/coulsontl/wol-panel:latest
+```
 
 ## 配置项
 
@@ -84,6 +106,8 @@ services:
 ## Android APK（可选）
 
 APK 是一个通用 WebView 壳，**不内置任何服务器地址**。首次启动会弹出输入框，填写你自己部署的面板地址；支持内网 HTTP/HTTPS，URL 只保存在手机本地。
+
+正式发布版本从 [Releases](https://github.com/coulsontl/wol-panel/releases) 下载；Actions artifact 用于每次构建和测试。
 
 ### 从 GitHub Actions 构建
 
@@ -137,7 +161,8 @@ wol-panel/
 ├── android/                      # 可选：WebView APK 源码
 └── .github/workflows/
     ├── android.yml               # GitHub Actions 构建 APK
-    └── docker.yml                # GitHub Actions 构建并推送 Docker 镜像
+    ├── docker.yml                # GitHub Actions 构建并推送 Docker 镜像
+    └── release.yml               # tag 触发 Release，附 APK 与 Docker 地址
 ```
 
 ## 安全边界
