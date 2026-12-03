@@ -6,3 +6,9 @@ node_modules
 deploy
 scripts
 README.md
+static/download
+android
+.github
+**/*.apk
+**/*.jks
+**/*.pass
