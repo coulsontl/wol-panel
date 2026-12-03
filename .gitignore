@@ -11,11 +11,14 @@ __pycache__/
 .venv/
 venv/
 
-# Android 构建与签名产物
+# 签名材料与 Android 构建产物
+*.jks
+*.keystore
+*.pass
+*.apk
+*.idsig
 android/.android/
 android/build/
-android/*.apk
-android/*.idsig
 
 # 本地构建出来的 APK
 static/download/*.apk
